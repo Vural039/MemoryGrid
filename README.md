@@ -2,6 +2,12 @@
 
 A memory game built with Flutter. A pattern of colored shapes appears on a grid for a few seconds; you then rebuild it from memory by tapping blocks into a queue and placing them on the grid.
 
+
+
+Uploading WhatsApp Video 2026-11-15 at 15.05.45.mp4…
+
+
+
 ## How it plays
 
 1. **Memorize** – the pattern is shown for 3–5 seconds, depending on grid size.
