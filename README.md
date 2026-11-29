@@ -32,6 +32,11 @@ The game is tap-only, with no drag and drop. The high score is saved on the devi
 | Shapes | Squares only until level 10; circles from level 11; triangles from level 14. |
 | Fake blocks | One distractor block in the tray from level 6, two from level 10. |
 
+## Screenshot blocking
+
+While the pattern is visible, screenshots and screen recording are blocked through a small platform channel (`com.memorygrid/security`):
+
+- **Android** – sets `FLAG_SECURE` on the window ([MainActivity.kt](android/app/src/main/kotlin/com/memorygrid/memory_grid/MainActivity.kt)).
 
 ## Project structure
 
