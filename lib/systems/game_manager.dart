@@ -55,6 +55,10 @@ class GameManager extends ChangeNotifier {
   int get lives => _lives;
   double get previewProgress => _previewProgress;
 
+  /// Number of tray slots this level needs, known before the tray is filled.
+  int get inventorySlotCount =>
+      levelSystem.getPatternSize(_level) + levelSystem.getFakeColorCount(_level);
+
   Set<TileModel> get errorTiles => _errorTiles;
 
   /// Start a brand new game from Level 1
