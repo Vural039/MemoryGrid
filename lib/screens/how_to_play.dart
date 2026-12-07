@@ -118,7 +118,7 @@ class HowToPlayScreen extends StatelessWidget {
                               context,
                               '4',
                               'Kombolarla Puanı Katla',
-                              'Hata yapmadan yerleştirmeye devam ettikçe kombo kazanırsın. Her kombo kazandığın puanı 1.2x katlar!',
+                              'Hata yapmadan yerleştirmeye devam ettikçe kombo kazanırsın. Her kombo kazandığın puanı 1.2x katlar, en fazla 5x!',
                               Icons.bolt_rounded,
                             ),
                             _buildRuleStep(

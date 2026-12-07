@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/c5bd9188-8684-4721-a1cb-f4e85d956553
 
 1. **Memorize** – the pattern is shown for 3–5 seconds, depending on grid size.
 2. **Recall** – the pattern is hidden and its blocks appear, shuffled, in a tray. Tap blocks to add them to the queue, then tap a grid cell to place the block at the front of the queue.
-3. A correct placement extends your combo; each step multiplies the points for a tile (10 base) by 1.2.
+3. A correct placement extends your combo; each step multiplies the points for a tile (10 base) by 1.2, up to 5x.
 4. A wrong placement breaks the combo and costs a life. You have 5 lives per level; losing all of them ends the game.
 5. Completing the pattern starts the next level.
 

@@ -116,6 +116,26 @@ void main() {
       expect(comboSystem.multiplier, closeTo(1.728, 0.001));
     });
 
+    test('Combo multiplier is capped at 5x', () {
+      for (int i = 0; i < 8; i++) {
+        comboSystem.increment();
+      }
+      expect(comboSystem.multiplier, closeTo(4.3, 0.001));
+
+      comboSystem.increment();
+      expect(comboSystem.multiplier, 5.0);
+
+      // Stays at the cap even where 1.2^stage overflows to infinity
+      for (int i = 0; i < 5000; i++) {
+        comboSystem.increment();
+      }
+      expect(comboSystem.multiplier, 5.0);
+      expect(pointsSystem.addCorrectPlacement(comboSystem.multiplier), 50);
+
+      comboSystem.breakCombo();
+      expect(comboSystem.multiplier, 1.0);
+    });
+
     test('Combo breaks reset multiplier back to 1.0', () {
       comboSystem.increment();
       comboSystem.increment();
