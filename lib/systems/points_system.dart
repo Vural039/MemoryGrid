@@ -2,18 +2,23 @@ import 'dart:math' as math;
 import 'score_manager.dart';
 
 class ComboSystem {
+  /// Upper limit of the multiplier, so scores cannot grow exponentially.
+  static const double maxMultiplier = 5.0;
+
   int _comboStage = 0;
 
   int get comboStage => _comboStage;
 
-  /// Combo multiplier: 1.2^comboStage.
+  /// Combo multiplier: 1.2^comboStage, capped at [maxMultiplier].
   /// Stages:
   /// - Stage 0: 1.2^0 = 1.00
   /// - Stage 1: 1.2^1 = 1.20
   /// - Stage 2: 1.2^2 = 1.44
   /// - Stage 3: 1.2^3 = 1.728
   /// - Stage 4: 1.2^4 = 2.0736
-  double get multiplier => math.pow(1.2, _comboStage).toDouble();
+  /// - Stage 9 and above: 5.00 (1.2^9 = 5.16 exceeds the cap)
+  double get multiplier =>
+      math.min(math.pow(1.2, _comboStage).toDouble(), maxMultiplier);
 
   void increment() {
     _comboStage++;
