@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/game_record.dart';
+import '../core/leaderboard_entry.dart';
 import 'game_recorder.dart';
 
 /// What the server did with a submitted game.
@@ -15,8 +16,8 @@ enum SubmitResult {
   unsupported,
 }
 
-/// Database calls for the signed-in player's games. Anything that may work
-/// later, such as a missing connection, is thrown.
+/// Database calls for games and the leaderboard, as the signed-in player.
+/// Anything that may work later, such as a missing connection, is thrown.
 class GameApi {
   static const Duration _timeout = Duration(seconds: 15);
 
@@ -63,5 +64,16 @@ class GameApi {
         .limit(1)
         .timeout(_timeout);
     return rows.isEmpty ? null : rows.first['score'] as int;
+  }
+
+  /// The top 100, plus the player's own entry if it is further down.
+  Future<List<LeaderboardEntry>> fetchLeaderboard({required bool weekly}) async {
+    final rows = await _client.rpc<List<dynamic>>('get_leaderboard', params: {
+      'p_weekly': weekly,
+      'p_rules_version': GameRecorder.rulesVersion,
+    }).timeout(_timeout);
+    return rows
+        .map((row) => LeaderboardEntry.fromJson(row as Map<String, dynamic>))
+        .toList();
   }
 }

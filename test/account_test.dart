@@ -10,6 +10,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:memory_grid/main.dart';
 import 'package:memory_grid/systems/account_manager.dart';
+import 'package:memory_grid/systems/feedback_api.dart';
+import 'package:memory_grid/systems/game_api.dart';
+import 'package:memory_grid/systems/online_services.dart';
+
+class FakeGameApi extends Fake implements GameApi {}
+
+class FakeFeedbackApi extends Fake implements FeedbackApi {}
 
 void main() {
   late List<http.Request> requests;
@@ -142,7 +149,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 640);
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MemoryGridApp(accountManager: createManager()));
+      await tester.pumpWidget(MemoryGridApp(
+        online: OnlineServices(
+          account: createManager(),
+          games: FakeGameApi(),
+          feedback: FakeFeedbackApi(),
+        ),
+      ));
       await press(tester, find.text('GİRİŞ YAP'));
     }
 

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/supabase_config.dart';
 import 'systems/account_manager.dart';
+import 'systems/feedback_api.dart';
 import 'systems/game_api.dart';
 import 'systems/game_manager.dart';
 import 'systems/game_recorder.dart';
 import 'systems/game_sync.dart';
+import 'systems/online_services.dart';
 import 'systems/score_manager.dart';
 import 'screens/main_menu.dart';
 import 'screens/game_screen.dart';
@@ -16,14 +18,14 @@ void main() async {
   final recorder = GameRecorder();
   await recorder.init();
 
-  final accountManager = await _connectAccount();
-  if (accountManager != null) _startSync(recorder, accountManager);
+  final online = await _connect();
+  if (online != null) _startSync(recorder, online);
 
-  runApp(MemoryGridApp(recorder: recorder, accountManager: accountManager));
+  runApp(MemoryGridApp(recorder: recorder, online: online));
 }
 
 /// Returns null if Supabase cannot start: the game must work without it.
-Future<AccountManager?> _connectAccount() async {
+Future<OnlineServices?> _connect() async {
   try {
     await Supabase.initialize(
       url: SupabaseConfig.url,
@@ -31,7 +33,12 @@ Future<AccountManager?> _connectAccount() async {
       // Accounts use a password only, so no link ever carries a session
       authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
     );
-    return AccountManager(Supabase.instance.client.auth);
+    final client = Supabase.instance.client;
+    return OnlineServices(
+      account: AccountManager(client.auth),
+      games: GameApi(client),
+      feedback: FeedbackApi(client),
+    );
   } catch (error) {
     debugPrint('Supabase could not start: $error');
     return null;
@@ -39,10 +46,10 @@ Future<AccountManager?> _connectAccount() async {
 }
 
 /// Keep games and high score connected to whoever is signed in.
-void _startSync(GameRecorder recorder, AccountManager accountManager) {
-  final sync = GameSync(recorder, GameApi(Supabase.instance.client));
-  void updatePlayer() => sync.setPlayer(accountManager.userId);
-  accountManager.addListener(updatePlayer);
+void _startSync(GameRecorder recorder, OnlineServices online) {
+  final sync = GameSync(recorder, online.games);
+  void updatePlayer() => sync.setPlayer(online.account.userId);
+  online.account.addListener(updatePlayer);
   updatePlayer();
   AppLifecycleListener(onResume: sync.sync);
 }
@@ -50,13 +57,13 @@ void _startSync(GameRecorder recorder, AccountManager accountManager) {
 class MemoryGridApp extends StatelessWidget {
   final Widget? homeOverride;
   final GameRecorder? recorder;
-  final AccountManager? accountManager;
+  final OnlineServices? online;
 
   const MemoryGridApp({
     super.key,
     this.homeOverride,
     this.recorder,
-    this.accountManager,
+    this.online,
   });
 
   @override
@@ -71,16 +78,16 @@ class MemoryGridApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: homeOverride ??
-          GameContainer(recorder: recorder, accountManager: accountManager),
+          GameContainer(recorder: recorder, online: online),
     );
   }
 }
 
 class GameContainer extends StatefulWidget {
   final GameRecorder? recorder;
-  final AccountManager? accountManager;
+  final OnlineServices? online;
 
-  const GameContainer({super.key, this.recorder, this.accountManager});
+  const GameContainer({super.key, this.recorder, this.online});
 
   @override
   State<GameContainer> createState() => _GameContainerState();
@@ -120,7 +127,7 @@ class _GameContainerState extends State<GameContainer> with WidgetsBindingObserv
         if (_gameManager.phase == GamePhase.mainMenu) {
           return MainMenuScreen(
             gameManager: _gameManager,
-            accountManager: widget.accountManager,
+            online: widget.online,
           );
         } else {
           return GameScreen(gameManager: _gameManager);
