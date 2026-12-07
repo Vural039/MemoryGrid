@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
+import '../systems/account_manager.dart';
 import '../systems/game_manager.dart';
 import '../systems/score_manager.dart';
 import '../widgets/glass_card.dart';
+import 'account_screen.dart';
 import 'how_to_play.dart';
 
 class MainMenuScreen extends StatelessWidget {
   final GameManager gameManager;
 
-  const MainMenuScreen({super.key, required this.gameManager});
+  /// Null when accounts are unavailable; the account button is then hidden.
+  final AccountManager? accountManager;
+
+  const MainMenuScreen({
+    super.key,
+    required this.gameManager,
+    this.accountManager,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +215,10 @@ class MainMenuScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (accountManager != null) ...[
+                            const SizedBox(height: 16),
+                            _buildAccountButton(context, accountManager!),
+                          ],
                           const SizedBox(height: 16),
                           Builder(
                             builder: (context) {
@@ -274,6 +287,48 @@ class MainMenuScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAccountButton(BuildContext context, AccountManager account) {
+    return OutlinedButton(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AccountScreen(accountManager: account),
+          ),
+        );
+      },
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white70,
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        minimumSize: const Size.fromHeight(56),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ListenableBuilder(
+              listenable: account,
+              builder: (context, _) => Text(
+                account.username ?? 'GİRİŞ YAP',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.person_outline_rounded, size: 18),
+          ],
+        ),
       ),
     );
   }

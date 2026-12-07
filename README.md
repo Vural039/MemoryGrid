@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/c5bd9188-8684-4721-a1cb-f4e85d956553
 4. A wrong placement breaks the combo and costs a life. You have 5 lives per level; losing all of them ends the game.
 5. Completing the pattern starts the next level.
 
-The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device; there are no accounts and no network access.
+The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device. An account (username and password) is optional and the game works offline; game records are not uploaded yet.
 
 ## Difficulty
 
@@ -47,13 +47,16 @@ lib/
 ├── core/
 │   ├── game_record.dart       # Summary of one game
 │   ├── shapes.dart            # Shape interface and painters (square, circle, triangle)
+│   ├── supabase_config.dart   # Supabase URL and public key
 │   ├── tile_element.dart      # A block: shape + color
 │   └── tile_model.dart        # A grid cell: expected element and placed element
 ├── screens/
+│   ├── account_screen.dart    # Sign in, sign up, sign out
 │   ├── game_screen.dart       # The game itself
 │   ├── how_to_play.dart       # Rules
 │   └── main_menu.dart         # Menu and high score
 ├── systems/
+│   ├── account_manager.dart   # Player account (Supabase Auth)
 │   ├── game_manager.dart      # Game phases and coordination
 │   ├── game_recorder.dart     # Game record storage (SharedPreferences)
 │   ├── grid_system.dart       # Pattern generation and completion check
@@ -65,6 +68,12 @@ lib/
 │   └── security_system.dart   # Screenshot blocking channel
 └── widgets/                   # Grid, tray, queue, hearts, header, dialogs
 ```
+
+## Backend
+
+Accounts use [Supabase](https://supabase.com). The database schema is in [supabase/migrations](supabase/migrations); run the files in order in the SQL editor, then [smoke_test.sql](supabase/tests/smoke_test.sql) to check the result. To use your own project, change [supabase_config.dart](lib/core/supabase_config.dart) and turn off "Confirm email" in the email provider settings: usernames are mapped to addresses that cannot receive mail.
+
+When scoring or level rules change, increase `GameRecorder.rulesVersion` and add a migration with the new rules.
 
 ## Running
 

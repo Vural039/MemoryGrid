@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/supabase_config.dart';
+import 'systems/account_manager.dart';
 import 'systems/game_manager.dart';
 import 'systems/game_recorder.dart';
 import 'systems/score_manager.dart';
@@ -11,14 +14,38 @@ void main() async {
   final recorder = GameRecorder();
   await recorder.init();
 
-  runApp(MemoryGridApp(recorder: recorder));
+  final accountManager = await _connectAccount();
+
+  runApp(MemoryGridApp(recorder: recorder, accountManager: accountManager));
+}
+
+/// Returns null if Supabase cannot start: the game must work without it.
+Future<AccountManager?> _connectAccount() async {
+  try {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      publishableKey: SupabaseConfig.publishableKey,
+      // Accounts use a password only, so no link ever carries a session
+      authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
+    );
+    return AccountManager(Supabase.instance.client.auth);
+  } catch (error) {
+    debugPrint('Supabase could not start: $error');
+    return null;
+  }
 }
 
 class MemoryGridApp extends StatelessWidget {
   final Widget? homeOverride;
   final GameRecorder? recorder;
+  final AccountManager? accountManager;
 
-  const MemoryGridApp({super.key, this.homeOverride, this.recorder});
+  const MemoryGridApp({
+    super.key,
+    this.homeOverride,
+    this.recorder,
+    this.accountManager,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +58,17 @@ class MemoryGridApp extends StatelessWidget {
         primaryColor: const Color(0xFFFF9EAA),
         useMaterial3: true,
       ),
-      home: homeOverride ?? GameContainer(recorder: recorder),
+      home: homeOverride ??
+          GameContainer(recorder: recorder, accountManager: accountManager),
     );
   }
 }
 
 class GameContainer extends StatefulWidget {
   final GameRecorder? recorder;
+  final AccountManager? accountManager;
 
-  const GameContainer({super.key, this.recorder});
+  const GameContainer({super.key, this.recorder, this.accountManager});
 
   @override
   State<GameContainer> createState() => _GameContainerState();
@@ -77,7 +106,10 @@ class _GameContainerState extends State<GameContainer> with WidgetsBindingObserv
       listenable: _gameManager,
       builder: (context, _) {
         if (_gameManager.phase == GamePhase.mainMenu) {
-          return MainMenuScreen(gameManager: _gameManager);
+          return MainMenuScreen(
+            gameManager: _gameManager,
+            accountManager: widget.accountManager,
+          );
         } else {
           return GameScreen(gameManager: _gameManager);
         }
