@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ScoreManager {
   static const String _highScoreKey = 'high_score';
   static SharedPreferences? _prefs;
+  static String? _playerId;
   static final ValueNotifier<int> highScoreNotifier = ValueNotifier<int>(0);
 
   /// Initialize SharedPreferences. Should be called at app startup.
@@ -12,9 +13,18 @@ class ScoreManager {
     highScoreNotifier.value = getHighScore();
   }
 
+  static String get _key =>
+      _playerId == null ? _highScoreKey : '${_highScoreKey}_$_playerId';
+
+  /// Switch to the high score of an account, or of playing without one (null).
+  static void selectPlayer(String? playerId) {
+    _playerId = playerId;
+    highScoreNotifier.value = getHighScore();
+  }
+
   /// Get the current saved high score. Returns 0 if not found or not initialized yet.
   static int getHighScore() {
-    return _prefs?.getInt(_highScoreKey) ?? 0;
+    return _prefs?.getInt(_key) ?? 0;
   }
 
   /// Save the high score to persistent storage if it is higher than the current saved high score.
@@ -22,9 +32,10 @@ class ScoreManager {
     if (_prefs == null) return false;
     if (score <= getHighScore()) return false;
 
-    final success = await _prefs!.setInt(_highScoreKey, score);
+    final success = await _prefs!.setInt(_key, score);
     if (success) {
-      highScoreNotifier.value = score;
+      // Not simply [score]: the player may have changed while saving
+      highScoreNotifier.value = getHighScore();
     }
     return success;
   }
@@ -32,7 +43,7 @@ class ScoreManager {
   /// Reset the high score. Useful for testing.
   static Future<bool> resetHighScore() async {
     if (_prefs == null) return false;
-    final success = await _prefs!.remove(_highScoreKey);
+    final success = await _prefs!.remove(_key);
     if (success) {
       highScoreNotifier.value = 0;
     }
