@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'systems/game_manager.dart';
+import 'systems/game_recorder.dart';
 import 'systems/score_manager.dart';
 import 'screens/main_menu.dart';
 import 'screens/game_screen.dart';
@@ -7,14 +8,17 @@ import 'screens/game_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ScoreManager.init();
+  final recorder = GameRecorder();
+  await recorder.init();
 
-  runApp(const MemoryGridApp());
+  runApp(MemoryGridApp(recorder: recorder));
 }
 
 class MemoryGridApp extends StatelessWidget {
   final Widget? homeOverride;
+  final GameRecorder? recorder;
 
-  const MemoryGridApp({super.key, this.homeOverride});
+  const MemoryGridApp({super.key, this.homeOverride, this.recorder});
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +31,15 @@ class MemoryGridApp extends StatelessWidget {
         primaryColor: const Color(0xFFFF9EAA),
         useMaterial3: true,
       ),
-      home: homeOverride ?? const GameContainer(),
+      home: homeOverride ?? GameContainer(recorder: recorder),
     );
   }
 }
 
 class GameContainer extends StatefulWidget {
-  const GameContainer({super.key});
+  final GameRecorder? recorder;
+
+  const GameContainer({super.key, this.recorder});
 
   @override
   State<GameContainer> createState() => _GameContainerState();
@@ -45,7 +51,7 @@ class _GameContainerState extends State<GameContainer> with WidgetsBindingObserv
   @override
   void initState() {
     super.initState();
-    _gameManager = GameManager();
+    _gameManager = GameManager(recorder: widget.recorder);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -60,6 +66,8 @@ class _GameContainerState extends State<GameContainer> with WidgetsBindingObserv
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
       _gameManager.handleFocusLoss();
+    } else if (state == AppLifecycleState.resumed) {
+      _gameManager.handleFocusGain();
     }
   }
 
