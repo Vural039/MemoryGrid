@@ -46,6 +46,9 @@ class AccountManager extends ChangeNotifier {
   bool get isSignedIn => _auth.currentUser != null;
 
   /// Null when signed out.
+  String? get userId => _auth.currentUser?.id;
+
+  /// Null when signed out.
   String? get username {
     final user = _auth.currentUser;
     if (user == null) return null;

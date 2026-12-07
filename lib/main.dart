@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/supabase_config.dart';
 import 'systems/account_manager.dart';
+import 'systems/game_api.dart';
 import 'systems/game_manager.dart';
 import 'systems/game_recorder.dart';
+import 'systems/game_sync.dart';
 import 'systems/score_manager.dart';
 import 'screens/main_menu.dart';
 import 'screens/game_screen.dart';
@@ -15,6 +17,7 @@ void main() async {
   await recorder.init();
 
   final accountManager = await _connectAccount();
+  if (accountManager != null) _startSync(recorder, accountManager);
 
   runApp(MemoryGridApp(recorder: recorder, accountManager: accountManager));
 }
@@ -33,6 +36,15 @@ Future<AccountManager?> _connectAccount() async {
     debugPrint('Supabase could not start: $error');
     return null;
   }
+}
+
+/// Keep games and high score connected to whoever is signed in.
+void _startSync(GameRecorder recorder, AccountManager accountManager) {
+  final sync = GameSync(recorder, GameApi(Supabase.instance.client));
+  void updatePlayer() => sync.setPlayer(accountManager.userId);
+  accountManager.addListener(updatePlayer);
+  updatePlayer();
+  AppLifecycleListener(onResume: sync.sync);
 }
 
 class MemoryGridApp extends StatelessWidget {

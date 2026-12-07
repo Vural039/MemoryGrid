@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/c5bd9188-8684-4721-a1cb-f4e85d956553
 4. A wrong placement breaks the combo and costs a life. You have 5 lives per level; losing all of them ends the game.
 5. Completing the pattern starts the next level.
 
-The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device. An account (username and password) is optional and the game works offline; game records are not uploaded yet.
+The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device. An account (username and password) is optional and the game works offline. When signed in, game records are sent to the server as soon as there is a connection; games played without an account go to the first account that signs in on the device.
 
 ## Difficulty
 
@@ -57,8 +57,10 @@ lib/
 │   └── main_menu.dart         # Menu and high score
 ├── systems/
 │   ├── account_manager.dart   # Player account (Supabase Auth)
+│   ├── game_api.dart          # Database calls for games
 │   ├── game_manager.dart      # Game phases and coordination
 │   ├── game_recorder.dart     # Game record storage (SharedPreferences)
+│   ├── game_sync.dart         # Sends games, keeps the high score per account
 │   ├── grid_system.dart       # Pattern generation and completion check
 │   ├── inventory_system.dart  # Block tray
 │   ├── level_system.dart      # Difficulty rules
@@ -71,7 +73,7 @@ lib/
 
 ## Backend
 
-Accounts use [Supabase](https://supabase.com). The database schema is in [supabase/migrations](supabase/migrations); run the files in order in the SQL editor, then [smoke_test.sql](supabase/tests/smoke_test.sql) to check the result. To use your own project, change [supabase_config.dart](lib/core/supabase_config.dart) and turn off "Confirm email" in the email provider settings: usernames are mapped to addresses that cannot receive mail.
+Accounts and game records use [Supabase](https://supabase.com). The database schema is in [supabase/migrations](supabase/migrations); run the files in order in the SQL editor, then [smoke_test.sql](supabase/tests/smoke_test.sql) to check the result. To use your own project, change [supabase_config.dart](lib/core/supabase_config.dart) and turn off "Confirm email" in the email provider settings: usernames are mapped to addresses that cannot receive mail.
 
 When scoring or level rules change, increase `GameRecorder.rulesVersion` and add a migration with the new rules.
 

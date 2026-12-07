@@ -228,8 +228,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            const Text(
+              'Bu telefondaki oyun kayıtların hesabına eklenir ve sunucuda saklanır.',
+              style: TextStyle(color: Colors.white60, fontSize: 12),
+            ),
             if (_isSignUp) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               const Text(
                 'Şifreni unutursan uygulamadan sıfırlayamazsın, bir yere not et.',
                 style: TextStyle(color: Colors.white60, fontSize: 12),

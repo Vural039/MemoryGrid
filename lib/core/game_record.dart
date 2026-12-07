@@ -36,6 +36,9 @@ class GameRecord {
   /// Scoring and level rules the game was played under.
   final int rulesVersion;
 
+  /// Account the game belongs to, null if played without one.
+  final String? playerId;
+
   const GameRecord({
     required this.id,
     required this.score,
@@ -45,6 +48,7 @@ class GameRecord {
     required this.durationMs,
     required this.rulesVersion,
     this.endReason,
+    this.playerId,
   });
 
   GameRecord copyWith({
@@ -52,6 +56,7 @@ class GameRecord {
     int? level,
     int? durationMs,
     GameEndReason? endReason,
+    String? playerId,
   }) {
     return GameRecord(
       id: id,
@@ -62,6 +67,7 @@ class GameRecord {
       durationMs: durationMs ?? this.durationMs,
       rulesVersion: rulesVersion,
       endReason: endReason ?? this.endReason,
+      playerId: playerId ?? this.playerId,
     );
   }
 
@@ -74,6 +80,7 @@ class GameRecord {
         'durationMs': durationMs,
         'endReason': endReason?.name,
         'rulesVersion': rulesVersion,
+        'playerId': playerId,
       });
 
   /// Returns null if [source] is not a valid record.
@@ -91,6 +98,7 @@ class GameRecord {
         endReason:
             endReason == null ? null : GameEndReason.values.byName(endReason),
         rulesVersion: json['rulesVersion'] as int,
+        playerId: json['playerId'] as String?,
       );
     } catch (_) {
       return null;

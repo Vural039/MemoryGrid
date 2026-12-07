@@ -28,6 +28,12 @@ class GameRecorder {
   GameRecord? _activeGame;
   Future<void> _pendingWrites = Future.value();
 
+  /// Account that new games belong to, null when signed out.
+  String? playerId;
+
+  /// Called after a game has ended.
+  VoidCallback? onGameFinished;
+
   GameRecorder({Stopwatch? stopwatch}) : _stopwatch = stopwatch ?? Stopwatch();
 
   GameRecord? get activeGame => _activeGame;
@@ -77,6 +83,7 @@ class GameRecorder {
       utcOffsetMinutes: now.timeZoneOffset.inMinutes,
       durationMs: 0,
       rulesVersion: rulesVersion,
+      playerId: playerId,
     );
     _saveActive();
   }
@@ -118,6 +125,25 @@ class GameRecorder {
       endReason: reason,
     ));
     _saveFinished();
+    onGameFinished?.call();
+  }
+
+  /// Assign all finished games without an account to [playerId].
+  void claimGames(String playerId) {
+    if (_finishedGames.every((game) => game.playerId != null)) return;
+    for (int i = 0; i < _finishedGames.length; i++) {
+      if (_finishedGames[i].playerId == null) {
+        _finishedGames[i] = _finishedGames[i].copyWith(playerId: playerId);
+      }
+    }
+    _saveFinishedList();
+  }
+
+  /// Forget finished games that no longer need to be kept.
+  void removeGames(Set<String> ids) {
+    if (ids.isEmpty) return;
+    _finishedGames.removeWhere((game) => ids.contains(game.id));
+    _saveFinishedList();
   }
 
   void _addFinished(GameRecord game) {
@@ -143,6 +169,12 @@ class GameRecorder {
         await prefs.remove(activeGameKey);
       }
     });
+  }
+
+  /// Store the finished games without touching the running game.
+  void _saveFinishedList() {
+    final encoded = _finishedGames.map((game) => game.encode()).toList();
+    _write((prefs) => prefs.setStringList(finishedGamesKey, encoded));
   }
 
   /// Run writes one after another. A failed write must not stop the game.
