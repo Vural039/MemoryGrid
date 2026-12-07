@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import '../core/game_record.dart';
 import '../core/tile_element.dart';
 import '../core/tile_model.dart';
 import 'level_system.dart';
@@ -10,6 +11,7 @@ import 'queue_system.dart';
 import 'points_system.dart';
 import 'security_system.dart';
 import 'score_manager.dart';
+import 'game_recorder.dart';
 
 enum GamePhase {
   mainMenu,
@@ -29,6 +31,7 @@ class GameManager extends ChangeNotifier {
   final QueueSystem queueSystem = QueueSystem();
   final PointsSystem pointsSystem = PointsSystem();
   final ComboSystem comboSystem = ComboSystem();
+  final GameRecorder recorder;
 
   GamePhase _phase = GamePhase.mainMenu;
   int _level = 1;
@@ -38,7 +41,7 @@ class GameManager extends ChangeNotifier {
   Timer? _nextLevelTimer;
   final Set<Timer> _errorTimers = {};
 
-  GameManager() {
+  GameManager({GameRecorder? recorder}) : recorder = recorder ?? GameRecorder() {
     ScoreManager.highScoreNotifier.addListener(_onHighScoreChanged);
   }
 
@@ -66,12 +69,14 @@ class GameManager extends ChangeNotifier {
     pointsSystem.resetScore();
     comboSystem.reset();
     _level = 1;
+    recorder.start();
     _startLevel();
   }
 
   /// Start the next level
   void nextLevel() {
     _level++;
+    recorder.update(score: pointsSystem.score, level: _level);
     _startLevel();
   }
 
@@ -212,6 +217,7 @@ class GameManager extends ChangeNotifier {
       // Update points and combo
       comboSystem.increment();
       pointsSystem.addCorrectPlacement(comboSystem.multiplier);
+      recorder.update(score: pointsSystem.score, level: _level);
 
       // Check if all tiles are placed correctly
       if (gridSystem.checkCompletion()) {
@@ -240,6 +246,7 @@ class GameManager extends ChangeNotifier {
       // Check for Game Over
       if (_lives <= 0) {
         _phase = GamePhase.gameOver;
+        recorder.finish(GameEndReason.died);
       }
     }
 
@@ -261,16 +268,23 @@ class GameManager extends ChangeNotifier {
     _cancelPendingTimers();
     _errorTiles.clear();
     _phase = GamePhase.mainMenu;
+    recorder.finish(GameEndReason.quit);
     SecuritySystem.setSecure(false);
     notifyListeners();
   }
 
   /// Automatically advance to placement phase if app loses focus/goes inactive (cheat prevention)
   void handleFocusLoss() {
+    recorder.pause();
     if (_phase == GamePhase.memorize) {
       _previewTimer?.cancel();
       _startRecallPhase();
     }
+  }
+
+  /// Continue timing the game when the app is in the foreground again
+  void handleFocusGain() {
+    recorder.resume();
   }
 
   @override

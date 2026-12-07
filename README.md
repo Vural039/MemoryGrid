@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/c5bd9188-8684-4721-a1cb-f4e85d956553
 4. A wrong placement breaks the combo and costs a life. You have 5 lives per level; losing all of them ends the game.
 5. Completing the pattern starts the next level.
 
-The game is tap-only, with no drag and drop. The high score is saved on the device; there are no accounts and no network access.
+The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device; there are no accounts and no network access.
 
 ## Difficulty
 
@@ -45,6 +45,7 @@ While the pattern is visible, screenshots and screen recording are blocked throu
 ```
 lib/
 ├── core/
+│   ├── game_record.dart       # Summary of one game
 │   ├── shapes.dart            # Shape interface and painters (square, circle, triangle)
 │   ├── tile_element.dart      # A block: shape + color
 │   └── tile_model.dart        # A grid cell: expected element and placed element
@@ -54,6 +55,7 @@ lib/
 │   └── main_menu.dart         # Menu and high score
 ├── systems/
 │   ├── game_manager.dart      # Game phases and coordination
+│   ├── game_recorder.dart     # Game record storage (SharedPreferences)
 │   ├── grid_system.dart       # Pattern generation and completion check
 │   ├── inventory_system.dart  # Block tray
 │   ├── level_system.dart      # Difficulty rules
