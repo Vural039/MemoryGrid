@@ -4,6 +4,7 @@ import '../core/game_record.dart';
 import 'game_api.dart';
 import 'game_recorder.dart';
 import 'score_manager.dart';
+import 'sync_loop.dart';
 
 /// Connects the games and the high score on this device to the player's account.
 ///
@@ -17,11 +18,10 @@ class GameSync {
 
   final GameRecorder _recorder;
   final GameApi _api;
+  late final SyncLoop _syncLoop = SyncLoop(_syncPlayer);
 
   String? _playerId;
   bool _hasServerBest = false;
-  Future<void>? _running;
-  bool _runAgain = false;
 
   GameSync(this._recorder, this._api) {
     _recorder.onGameFinished = sync;
@@ -47,30 +47,13 @@ class GameSync {
   }
 
   /// Send waiting games and load the best score of the account.
-  Future<void> sync() {
-    if (_running != null) {
-      _runAgain = true;
-      return _running!;
-    }
-    return _running = _run();
-  }
+  Future<void> sync() => _syncLoop.run();
 
-  Future<void> _run() async {
-    // Let sync() store the future before this can finish
-    await null;
-    do {
-      _runAgain = false;
-      final playerId = _playerId;
-      if (playerId == null) continue;
-      try {
-        await _sendGames(playerId);
-        await _loadBest(playerId);
-      } catch (error) {
-        debugPrint('Sync stopped, will be retried: $error');
-      }
-    } while (_runAgain);
-    // Directly after the last check, so no request in between gets lost
-    _running = null;
+  Future<void> _syncPlayer() async {
+    final playerId = _playerId;
+    if (playerId == null) return;
+    await _sendGames(playerId);
+    await _loadBest(playerId);
   }
 
   Future<void> _sendGames(String playerId) async {

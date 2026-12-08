@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/app_info.dart';
 
 /// Why feedback could not be sent.
 enum FeedbackError {
@@ -25,10 +26,10 @@ class FeedbackApi {
   /// Returns null on success.
   Future<FeedbackError?> send(String message) async {
     try {
-      final info = await PackageInfo.fromPlatform();
+      final info = await AppInfo.load();
       await _client.from('feedback').insert({
         'message': message,
-        'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+        'platform': info.platform,
         'app_version': info.version,
       }).timeout(_timeout);
       return null;

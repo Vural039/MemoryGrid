@@ -20,7 +20,7 @@ https://github.com/user-attachments/assets/c5bd9188-8684-4721-a1cb-f4e85d956553
 4. A wrong placement breaks the combo and costs a life. You have 5 lives per level; losing all of them ends the game.
 5. Completing the pattern starts the next level.
 
-The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device. An account (username and password) is optional and the game works offline. When signed in, game records are sent to the server as soon as there is a connection; games played without an account go to the first account that signs in on the device. Signed-in players can also see the weekly and all-time leaderboard and send feedback.
+The game is tap-only, with no drag and drop. The high score and a short record of each game (score, level, start time, duration, how it ended) are saved on the device. An account (username and password) is optional and the game works offline. When signed in, game records are sent to the server as soon as there is a connection; games played without an account go to the first account that signs in on the device. The times at which signed-in players use the app are recorded as well, to learn when and how long it is played. Signed-in players can also see the weekly and all-time leaderboard and send feedback.
 
 ## Difficulty
 
@@ -45,7 +45,9 @@ While the pattern is visible, screenshots and screen recording are blocked throu
 ```
 lib/
 ├── core/
+│   ├── app_info.dart          # Platform and app version
 │   ├── game_record.dart       # Summary of one game
+│   ├── session_record.dart    # One period of using the app
 │   ├── shapes.dart            # Shape interface and painters (square, circle, triangle)
 │   ├── leaderboard_entry.dart # One row of the leaderboard
 │   ├── supabase_config.dart   # Supabase URL and public key
@@ -60,6 +62,7 @@ lib/
 │   └── main_menu.dart         # Menu and high score
 ├── systems/
 │   ├── account_manager.dart   # Player account (Supabase Auth)
+│   ├── database_errors.dart   # Which database errors are permanent
 │   ├── feedback_api.dart      # Sends feedback
 │   ├── game_api.dart          # Database calls for games and the leaderboard
 │   ├── game_manager.dart      # Game phases and coordination
@@ -72,13 +75,16 @@ lib/
 │   ├── points_system.dart     # Score and combo
 │   ├── queue_system.dart      # Placement queue (FIFO)
 │   ├── score_manager.dart     # High score storage (SharedPreferences)
-│   └── security_system.dart   # Screenshot blocking channel
+│   ├── security_system.dart   # Screenshot blocking channel
+│   ├── session_api.dart       # Database calls for sessions
+│   ├── session_tracker.dart   # Records when the app is used
+│   └── sync_loop.dart         # Runs and repeats sending to the server
 └── widgets/                   # Grid, tray, queue, hearts, header, dialogs
 ```
 
 ## Backend
 
-Accounts, game records, the leaderboard and feedback use [Supabase](https://supabase.com). The database schema is in [supabase/migrations](supabase/migrations); run the files in order in the SQL editor, then [smoke_test.sql](supabase/tests/smoke_test.sql) to check the result. To use your own project, change [supabase_config.dart](lib/core/supabase_config.dart) and turn off "Confirm email" in the email provider settings: usernames are mapped to addresses that cannot receive mail.
+Accounts, game records, sessions, the leaderboard and feedback use [Supabase](https://supabase.com). The database schema is in [supabase/migrations](supabase/migrations); run the files in order in the SQL editor, then [smoke_test.sql](supabase/tests/smoke_test.sql) to check the result. To use your own project, change [supabase_config.dart](lib/core/supabase_config.dart) and turn off "Confirm email" in the email provider settings: usernames are mapped to addresses that cannot receive mail.
 
 When scoring or level rules change, increase `GameRecorder.rulesVersion` and add a migration with the new rules.
 

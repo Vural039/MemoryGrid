@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Accounts and game records (Supabase) -->
+    <!-- Accounts and everything stored with them (Supabase) -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="MemoryGrid"
