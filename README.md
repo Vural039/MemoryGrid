@@ -88,6 +88,10 @@ Accounts, game records, sessions, the leaderboard and feedback use [Supabase](ht
 
 When scoring or level rules change, increase `GameRecorder.rulesVersion` and add a migration with the new rules.
 
+## Logo
+
+The logo and every app icon are drawn by [generate_icons.py](tool/generate_icons.py) (needs Python and Pillow). To change the logo, edit that script and run it again instead of editing the PNG files.
+
 ## Running
 
 Requires Flutter with Dart 3.11.5 or newer.
