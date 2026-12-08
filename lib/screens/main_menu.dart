@@ -99,16 +99,12 @@ class MainMenuScreen extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.grid_on_rounded,
-                            color: const Color(0xFFFF9EAA),
-                            size: 32,
-                            shadows: [
-                              Shadow(
-                                color: const Color(0xFFFF9EAA).withValues(alpha: 0.8),
-                                blurRadius: 10,
-                              ),
-                            ],
+                          Image.asset(
+                            'assets/logo_mark.png',
+                            width: 34,
+                            height: 34,
+                            filterQuality: FilterQuality.medium,
+                            excludeFromSemantics: true,
                           ),
                           const SizedBox(width: 12),
                           Text(
