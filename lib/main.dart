@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/app_info.dart';
 import 'core/supabase_config.dart';
 import 'systems/account_manager.dart';
 import 'systems/feedback_api.dart';
@@ -9,6 +10,8 @@ import 'systems/game_recorder.dart';
 import 'systems/game_sync.dart';
 import 'systems/online_services.dart';
 import 'systems/score_manager.dart';
+import 'systems/session_api.dart';
+import 'systems/session_tracker.dart';
 import 'screens/main_menu.dart';
 import 'screens/game_screen.dart';
 
@@ -19,7 +22,10 @@ void main() async {
   await recorder.init();
 
   final online = await _connect();
-  if (online != null) _startSync(recorder, online);
+  if (online != null) {
+    _startSync(recorder, online);
+    await _startSessions(online);
+  }
 
   runApp(MemoryGridApp(recorder: recorder, online: online));
 }
@@ -52,6 +58,27 @@ void _startSync(GameRecorder recorder, OnlineServices online) {
   online.account.addListener(updatePlayer);
   updatePlayer();
   AppLifecycleListener(onResume: sync.sync);
+}
+
+/// Record when the signed-in player uses the app. The game must start even if
+/// this fails.
+Future<void> _startSessions(OnlineServices online) async {
+  try {
+    final tracker = SessionTracker(
+      SessionApi(Supabase.instance.client),
+      await AppInfo.load(),
+    );
+    await tracker.init();
+    void updatePlayer() => tracker.setPlayer(online.account.userId);
+    online.account.addListener(updatePlayer);
+    updatePlayer();
+    AppLifecycleListener(
+      onHide: tracker.handleHide,
+      onShow: tracker.handleShow,
+    );
+  } catch (error) {
+    debugPrint('Sessions are not recorded: $error');
+  }
 }
 
 class MemoryGridApp extends StatelessWidget {

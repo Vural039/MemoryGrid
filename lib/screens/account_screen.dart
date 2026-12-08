@@ -230,7 +230,7 @@ class _AccountScreenState extends State<AccountScreen> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Bu telefondaki oyun kayıtların hesabına eklenir ve sunucuda saklanır.',
+              'Oyun kayıtların ve uygulamayı kullandığın saatler hesabına eklenir ve sunucuda saklanır.',
               style: TextStyle(color: Colors.white60, fontSize: 12),
             ),
             if (_isSignUp) ...[

@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/game_record.dart';
 import '../core/leaderboard_entry.dart';
+import 'database_errors.dart';
 import 'game_recorder.dart';
 
 /// What the server did with a submitted game.
@@ -42,12 +43,7 @@ class GameApi {
       if (error.message == 'unknown_rules_version') {
         return SubmitResult.unsupported;
       }
-      final code = error.code ?? '';
-      // Postgres: invalid value (class 22), missing value, failed check
-      final isInvalid = code.length == 5 && code.startsWith('22') ||
-          code == '23502' ||
-          code == '23514';
-      if (isInvalid) return SubmitResult.rejected;
+      if (isInvalidData(error)) return SubmitResult.rejected;
       rethrow;
     }
   }
