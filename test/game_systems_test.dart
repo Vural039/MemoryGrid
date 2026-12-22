@@ -159,7 +159,7 @@ void main() {
 
   group('ScoreManager & High Score Integration Tests', () {
     setUp(() async {
-      SharedPreferences.setMockInitialValues({'high_score': 0});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 0});
       await ScoreManager.init();
     });
 
@@ -168,7 +168,7 @@ void main() {
     });
 
     test('ScoreManager saves high score correctly if it exceeds current', () async {
-      SharedPreferences.setMockInitialValues({'high_score': 50});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 50});
       await ScoreManager.init();
 
       // Save lower score - should not update
@@ -182,8 +182,26 @@ void main() {
       expect(ScoreManager.getHighScore(), 70);
     });
 
+    test('High scores of older rules versions are kept but not shown', () async {
+      SharedPreferences.setMockInitialValues(
+          {'high_score': 5000, 'high_score_player': 7000});
+      await ScoreManager.init();
+      addTearDown(() => ScoreManager.selectPlayer(null));
+
+      expect(ScoreManager.getHighScore(), 0);
+      expect(await ScoreManager.saveHighScore(30), true);
+      ScoreManager.selectPlayer('player');
+      expect(ScoreManager.getHighScore(), 0);
+      expect(await ScoreManager.saveHighScore(40), true);
+      expect(ScoreManager.getHighScore(), 40);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt('high_score'), 5000);
+      expect(prefs.getInt('high_score_player'), 7000);
+    });
+
     test('PointsSystem initializes with ScoreManager high score', () async {
-      SharedPreferences.setMockInitialValues({'high_score': 250});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 250});
       await ScoreManager.init();
 
       final pointsSystem = PointsSystem();
@@ -191,7 +209,7 @@ void main() {
     });
 
     test('PointsSystem saves new high score on correct placement', () async {
-      SharedPreferences.setMockInitialValues({'high_score': 10});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 10});
       await ScoreManager.init();
 
       final pointsSystem = PointsSystem();
@@ -206,7 +224,7 @@ void main() {
     });
 
     test('PointsSystem saves new high score on setBestScore', () async {
-      SharedPreferences.setMockInitialValues({'high_score': 100});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 100});
       await ScoreManager.init();
 
       final pointsSystem = PointsSystem();
@@ -218,7 +236,7 @@ void main() {
     });
 
     test('ScoreManager.highScoreNotifier notifies listeners and GameManager updates PointsSystem', () async {
-      SharedPreferences.setMockInitialValues({'high_score': 50});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 50});
       await ScoreManager.init();
 
       final gameManager = GameManager();
@@ -236,7 +254,7 @@ void main() {
 
   group('GameManager delayed action tests', () {
     setUp(() async {
-      SharedPreferences.setMockInitialValues({'high_score': 0});
+      SharedPreferences.setMockInitialValues({'high_score_v2': 0});
       await ScoreManager.init();
     });
 

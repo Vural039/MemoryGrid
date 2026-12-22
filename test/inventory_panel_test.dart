@@ -27,7 +27,7 @@ void main() {
   });
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'high_score': 0});
+    SharedPreferences.setMockInitialValues({'high_score_v2': 0});
     await ScoreManager.init();
   });
 
