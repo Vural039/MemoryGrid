@@ -25,6 +25,11 @@ class GameManager extends ChangeNotifier {
   /// Lives the player starts each level with.
   static const int maxLives = 5;
 
+  /// Hints the player gets for a whole game.
+  static const int maxHints = 2;
+
+  static const Duration hintDuration = Duration(seconds: 2);
+
   final LevelSystem levelSystem = LevelSystem();
   final GridSystem gridSystem = GridSystem();
   final InventorySystem inventorySystem = InventorySystem();
@@ -53,10 +58,33 @@ class GameManager extends ChangeNotifier {
   // Track coordinates of tiles currently flashing red/shaking due to errors
   final Set<TileModel> _errorTiles = {};
 
+  int _hintsLeft = maxHints;
+  Timer? _hintTimer;
+  bool _isHintActive = false;
+  TileModel? _hintTile;
+  String? _hintMessage;
+
+  /// Tiles given away by a hint in this level. They never earn points or combo,
+  /// whichever block was in the queue when they are filled.
+  final Set<TileModel> _hintedTiles = {};
+
   bool _isShowingAnswer = false;
   TileModel? _fatalTile;
 
   GamePhase get phase => _phase;
+
+  int get hintsLeft => _hintsLeft;
+
+  /// Whether the hint button reacts. With an empty queue it only explains
+  /// itself, see [useHint].
+  bool get canUseHint =>
+      _phase == GamePhase.recall && _hintsLeft > 0 && !_isHintActive;
+
+  /// The tile glowing as a hint right now.
+  TileModel? get hintTile => _hintTile;
+
+  /// Short text shown instead of a tile, for example for a fake block.
+  String? get hintMessage => _hintMessage;
 
   /// Whether the lost level's correct pattern is on screen. The game is already
   /// over and recorded; [closeAnswer] moves on to the summary.
@@ -80,6 +108,7 @@ class GameManager extends ChangeNotifier {
     pointsSystem.resetScore();
     comboSystem.reset();
     _level = 1;
+    _hintsLeft = maxHints;
     recorder.start();
     _startLevel();
   }
@@ -99,6 +128,8 @@ class GameManager extends ChangeNotifier {
     _previewProgress = 1.0;
     _errorTiles.clear();
     _clearAnswer();
+    _clearHint();
+    _hintedTiles.clear();
     queueSystem.clear();
     inventorySystem.clear();
 
@@ -226,14 +257,19 @@ class GameManager extends ChangeNotifier {
       tile.currentElement = placedElement;
       tile.isRevealed = true;
 
+      if (tile == _hintTile) _clearHint();
+
       // Update points and combo
-      comboSystem.increment();
-      pointsSystem.addCorrectPlacement(comboSystem.multiplier);
-      recorder.update(score: pointsSystem.score, level: _level);
+      if (!_hintedTiles.contains(tile)) {
+        comboSystem.increment();
+        pointsSystem.addCorrectPlacement(comboSystem.multiplier);
+        recorder.update(score: pointsSystem.score, level: _level);
+      }
 
       // Check if all tiles are placed correctly
       if (gridSystem.checkCompletion()) {
         _phase = GamePhase.levelComplete;
+        _clearHint();
         _previewTimer?.cancel();
 
         // Delay starting the next level to allow level completion animations
@@ -259,6 +295,7 @@ class GameManager extends ChangeNotifier {
       if (_lives <= 0) {
         _phase = GamePhase.gameOver;
         recorder.finish(GameEndReason.died);
+        _clearHint();
         _fatalTile = tile;
         _isShowingAnswer = true;
         gridSystem.revealPattern();
@@ -266,6 +303,50 @@ class GameManager extends ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  /// Show where the first block of the queue belongs, or that it is a fake.
+  /// Costs one hint, unless the queue is empty.
+  void useHint() {
+    if (!canUseHint) return;
+
+    if (queueSystem.isEmpty) {
+      _hintMessage = 'Önce sıraya bir blok ekle!';
+    } else {
+      final element = queueSystem.items.first;
+      final matches = gridSystem.tiles
+          .where((tile) => tile.priorElement == element && !tile.isRevealed)
+          .toList();
+
+      _hintsLeft--;
+      _isHintActive = true;
+      _hintMessage = null;
+      if (matches.isEmpty) {
+        _hintMessage = 'Bu blok desende yok!';
+      } else {
+        // Prefer a tile that an earlier hint has not given away yet
+        final tile = matches.firstWhere(
+          (tile) => !_hintedTiles.contains(tile),
+          orElse: () => matches.first,
+        );
+        _hintTile = tile;
+        _hintedTiles.add(tile);
+      }
+    }
+
+    _hintTimer?.cancel();
+    _hintTimer = Timer(hintDuration, () {
+      _clearHint();
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  void _clearHint() {
+    _hintTimer?.cancel();
+    _isHintActive = false;
+    _hintTile = null;
+    _hintMessage = null;
   }
 
   /// Leave the answer and show the game over summary
@@ -284,6 +365,7 @@ class GameManager extends ChangeNotifier {
   void _cancelPendingTimers() {
     _previewTimer?.cancel();
     _nextLevelTimer?.cancel();
+    _hintTimer?.cancel();
     for (final timer in _errorTimers) {
       timer.cancel();
     }
@@ -295,6 +377,7 @@ class GameManager extends ChangeNotifier {
     _cancelPendingTimers();
     _errorTiles.clear();
     _clearAnswer();
+    _clearHint();
     _phase = GamePhase.mainMenu;
     recorder.finish(GameEndReason.quit);
     SecuritySystem.setSecure(false);
