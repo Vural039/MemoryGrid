@@ -298,7 +298,7 @@ void main() {
       expect(await api.fetchBestScore(), 598);
       final query = requests.single.url.queryParameters;
       expect(query['is_suspicious'], 'eq.false');
-      expect(query['rules_version'], 'eq.1');
+      expect(query['rules_version'], 'eq.2');
       expect(query['order'], startsWith('score.desc'));
 
       response = http.Response('[]', 200);

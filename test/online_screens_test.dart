@@ -238,7 +238,7 @@ void main() {
       final entries = await GameApi(createClient()).fetchLeaderboard(weekly: true);
       expect(requests.single.url.path, '/rest/v1/rpc/get_leaderboard');
       expect(jsonDecode(requests.single.body),
-          {'p_weekly': true, 'p_rules_version': 1});
+          {'p_weekly': true, 'p_rules_version': 2});
       expect(entries.single.place, 2);
       expect(entries.single.username, 'Player_1');
       expect(entries.single.score, 598);

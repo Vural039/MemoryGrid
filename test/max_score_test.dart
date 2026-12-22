@@ -11,15 +11,17 @@ void main() {
   // fails, the rules changed: increase GameRecorder.rulesVersion and add a
   // migration, or honest scores will be treated as fake.
   test('Flawless scores match the answer key in the database migration', () {
-    expect(GameRecorder.rulesVersion, 1);
+    expect(GameRecorder.rulesVersion, 2);
 
-    final sql = File('supabase/migrations/20261207000002_functions.sql')
+    final sql = File('supabase/migrations/20261212000001_rules_v2.sql')
         .readAsStringSync();
+    final keyBlock = sql.substring(
+        sql.indexOf('select * from (values'), sql.indexOf(') as k (lvl'));
     final answerKey = {
-      for (final match in RegExp(r'\((\d+), (\d+)\)').allMatches(sql))
+      for (final match in RegExp(r'\((\d+), (\d+)\)').allMatches(keyBlock))
         int.parse(match[1]!): int.parse(match[2]!),
     };
-    expect(answerKey, hasLength(18));
+    expect(answerKey, hasLength(19));
 
     final levelSystem = LevelSystem();
     final comboSystem = ComboSystem();

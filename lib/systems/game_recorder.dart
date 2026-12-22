@@ -11,7 +11,7 @@ import '../core/game_record.dart';
 class GameRecorder {
   /// Increase whenever scoring or level rules change: scores made under
   /// different rules cannot be compared.
-  static const int rulesVersion = 1;
+  static const int rulesVersion = 2;
 
   /// The oldest records are dropped beyond this limit.
   static const int maxFinishedGames = 500;
