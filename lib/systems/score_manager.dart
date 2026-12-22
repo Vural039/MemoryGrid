@@ -1,8 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'game_recorder.dart';
+
 class ScoreManager {
-  static const String _highScoreKey = 'high_score';
+  /// Every rules version has its own high score, like the leaderboard. The
+  /// score of version 1 stays stored under 'high_score' but is not shown.
+  static const String _highScoreKey =
+      'high_score_v${GameRecorder.rulesVersion}';
   static SharedPreferences? _prefs;
   static String? _playerId;
   static final ValueNotifier<int> highScoreNotifier = ValueNotifier<int>(0);
