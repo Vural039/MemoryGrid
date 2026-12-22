@@ -20,7 +20,8 @@ class GameScreen extends StatelessWidget {
     final phase = gameManager.phase;
     final isMemorizing = phase == GamePhase.memorize;
     final isLevelComplete = phase == GamePhase.levelComplete;
-    final isGameOver = phase == GamePhase.gameOver;
+    final isShowingAnswer = gameManager.isShowingAnswer;
+    final isGameOver = phase == GamePhase.gameOver && !isShowingAnswer;
 
     return Scaffold(
       backgroundColor: const Color(0xFF221E2E),
@@ -75,9 +76,11 @@ class GameScreen extends StatelessWidget {
                     const SizedBox(height: 16) // Keep vertical spacing but hide text
                   else
                     Text(
-                      isMemorizing
-                          ? 'Desenleri aklında tut!'
-                          : 'Blokları seç ve hücrelere yerleştir!',
+                      isShowingAnswer
+                          ? 'Doğrusu böyleydi!'
+                          : isMemorizing
+                              ? 'Desenleri aklında tut!'
+                              : 'Blokları seç ve hücrelere yerleştir!',
                       style: TextStyle(
                         color: isMemorizing ? const Color(0xFFFFDAC1) : Colors.white70,
                         fontSize: 16,
@@ -122,12 +125,14 @@ class GameScreen extends StatelessWidget {
                   ),
 
                   // Help instruction text
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8.0, bottom: 4.0),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
                     child: Text(
-                      'Blokları seç → sıraya ekle → hücreye tıkla',
+                      isShowingAnswer
+                          ? 'Pembe çerçeveliler bulamadıkların'
+                          : 'Blokları seç → sıraya ekle → hücreye tıkla',
                       style: TextStyle(
-                        color: Colors.white30,
+                        color: isShowingAnswer ? Colors.white70 : Colors.white30,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -135,7 +140,33 @@ class GameScreen extends StatelessWidget {
                   ),
 
                   // Bottom Inventory panel
-                  InventoryPanel(gameManager: gameManager),
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Keeps its space, so the grid doesn't move or resize
+                      Visibility.maintain(
+                        visible: !isShowingAnswer,
+                        child: InventoryPanel(gameManager: gameManager),
+                      ),
+                      if (isShowingAnswer)
+                        ElevatedButton(
+                          onPressed: gameManager.closeAnswer,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFFF9EAA),
+                            foregroundColor: const Color(0xFF221E2E),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 48.0, vertical: 14.0),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.0),
+                            ),
+                          ),
+                          child: const Text(
+                            'Devam',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),

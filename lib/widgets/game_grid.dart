@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import '../systems/game_manager.dart';
 
 class GameGrid extends StatelessWidget {
+  /// Border of the pattern tiles the player did not find, softer than the red
+  /// of a mistake.
+  static const Color missedColor = Color(0xFFE0707F);
+
   final GameManager gameManager;
 
   const GameGrid({
@@ -38,11 +42,16 @@ class GameGrid extends StatelessWidget {
               ),
               itemBuilder: (context, index) {
                 final tile = tiles[index];
-                final isError = gameManager.errorTiles.contains(tile);
+                final isShaking = gameManager.errorTiles.contains(tile);
+                final isError = isShaking || tile == gameManager.fatalTile;
                 final showContent = tile.isRevealed;
+                // Part of the answer that the player did not find
+                final isMissed = gameManager.isShowingAnswer &&
+                    showContent &&
+                    !tile.isCorrect;
 
                 return ShakeWidget(
-                  shake: isError,
+                  shake: isShaking,
                   child: Tooltip(
                     message: isRecall && hasQueueItems
                         ? 'Yerleştirmek için tıkla'
@@ -70,10 +79,14 @@ class GameGrid extends StatelessWidget {
                                   ? const Color(0xFFEF4444)
                                   : (showContent && tile.isCorrect
                                       ? tile.priorElement!.color.withValues(alpha: 0.6)
-                                      : (isRecall && hasQueueItems
-                                          ? Colors.white24 // Cue player that grid is active
-                                          : Colors.white.withValues(alpha: 0.08))),
-                              width: isError || (showContent && tile.isCorrect) ? 2.0 : 1.0,
+                                      : isMissed
+                                          ? missedColor
+                                          : (isRecall && hasQueueItems
+                                              ? Colors.white24 // Cue player that grid is active
+                                              : Colors.white.withValues(alpha: 0.08))),
+                              width: isError || isMissed || (showContent && tile.isCorrect)
+                                  ? 2.0
+                                  : 1.0,
                             ),
                             borderRadius: BorderRadius.circular(4),
                             boxShadow: showContent && tile.isCorrect
