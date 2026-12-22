@@ -115,7 +115,7 @@ void main() {
 
     testWidgets('Overflowing rows scroll vertically with a visible scrollbar ($name)',
         (tester) async {
-      final gameManager = await pumpLevel(tester, size, 30);
+      final gameManager = await pumpLevel(tester, size, 40);
       gameManager.handleFocusLoss();
       await tester.pumpAndSettle();
 

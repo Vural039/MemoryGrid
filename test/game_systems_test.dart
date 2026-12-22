@@ -16,39 +16,34 @@ void main() {
   group('LevelSystem Tests', () {
     final levelSystem = LevelSystem();
 
-    test('Grid size scales correctly according to Fibonacci levels', () {
-      // Levels 1-3: stays 2x2
+    test('Grid size follows the feedback-tuned progression', () {
+      // Levels 1-3: 2x2
       expect(levelSystem.getGridSize(1), 2);
-      expect(levelSystem.getGridSize(2), 2);
       expect(levelSystem.getGridSize(3), 2);
 
-      // Level 4: becomes 3x3
+      // Levels 4-6: 3x3
       expect(levelSystem.getGridSize(4), 3);
+      expect(levelSystem.getGridSize(6), 3);
 
-      // Level 5: becomes 4x4
-      expect(levelSystem.getGridSize(5), 4);
+      // Levels 7-8: 4x4
+      expect(levelSystem.getGridSize(7), 4);
+      expect(levelSystem.getGridSize(8), 4);
 
-      // Level 6: becomes 5x5
-      expect(levelSystem.getGridSize(6), 5);
+      // Levels 9-12: 5x5
+      expect(levelSystem.getGridSize(9), 5);
+      expect(levelSystem.getGridSize(12), 5);
 
-      // Level 7: becomes 6x6
-      expect(levelSystem.getGridSize(7), 6);
+      // Levels 13-20: 6x6
+      expect(levelSystem.getGridSize(13), 6);
+      expect(levelSystem.getGridSize(20), 6);
 
-      // Level 8: Fibonacci level -> increases to 7x7
-      expect(levelSystem.getGridSize(8), 7);
-      expect(levelSystem.getGridSize(12), 7);
+      // Levels 21-33: 7x7
+      expect(levelSystem.getGridSize(21), 7);
+      expect(levelSystem.getGridSize(33), 7);
 
-      // Level 13: Fibonacci level -> increases to 8x8
-      expect(levelSystem.getGridSize(13), 8);
-      expect(levelSystem.getGridSize(20), 8);
-
-      // Level 21: Fibonacci level -> increases to 9x9
-      expect(levelSystem.getGridSize(21), 9);
-      expect(levelSystem.getGridSize(33), 9);
-
-      // Level 34: Fibonacci level -> increases to 10x10 (cap)
-      expect(levelSystem.getGridSize(34), 10);
-      expect(levelSystem.getGridSize(50), 10);
+      // Level 34 and up: 8x8 (largest)
+      expect(levelSystem.getGridSize(34), 8);
+      expect(levelSystem.getGridSize(100), 8);
     });
 
     test('Pattern size does not exceed half of total cell count', () {

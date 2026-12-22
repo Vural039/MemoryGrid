@@ -34,6 +34,25 @@ begin
     raise exception 'FAILED: wrong leaderboard';
   end if;
 
+  -- Rules version 2: 598 is possible at level 5 only under version 1
+  perform public.submit_game(gen_random_uuid(), 498, 5, now(), 180, 120000, 'died', 2);
+  perform public.submit_game(gen_random_uuid(), 598, 5, now(), 180, 120000, 'died', 2);
+  if (select count(*) from public.games where rules_version = 2 and is_suspicious) <> 1
+     or (select count(*) from public.games where rules_version = 2 and is_suspicious
+         and score = 598) <> 1 then
+    raise exception 'FAILED: version 2 games checked with the wrong rules';
+  end if;
+  if not exists (select 1 from public.get_leaderboard(false, 2) where is_me and score = 498)
+     or exists (select 1 from public.get_leaderboard(false, 2) where score = 598) then
+    raise exception 'FAILED: wrong version 2 leaderboard';
+  end if;
+  begin
+    perform public.submit_game(gen_random_uuid(), 10, 1, now(), 180, 120000, 'died', 3);
+    raise exception 'FAILED: unknown rules version accepted';
+  exception when others then
+    if sqlerrm <> 'unknown_rules_version' then raise; end if;
+  end;
+
   for i in 1..5 loop
     insert into public.feedback (message, platform, app_version)
     values ('test', 'android', '1.0.0');

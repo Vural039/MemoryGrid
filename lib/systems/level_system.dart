@@ -13,21 +13,21 @@ class LevelSystem {
     Color(0xFFFFC6FF), // Retro Soft Pink
     Color(0xFFD4E09B), // Retro Sage Green
   ];
- 
+
   /// Get the grid size (width/height) for a given level.
-  /// - Grid starts at 2x2 and stays for 3 levels.
-  /// - At level 4 (after level 3), it becomes 3x3.
-  /// - Scales sequentially by +1 up to level 7 (Level 5: 4x4, Level 6: 5x5, Level 7: 6x6).
-  /// - Starting at Level 8, grid size increases by +1 on Fibonacci levels (8, 13, 21, 34) up to a 10x10 cap.
+  /// Tuned from player feedback for a gentler start:
+  /// - Levels 1-3: 2x2
+  /// - Levels 4-6: 3x3
+  /// - Levels 7-8: 4x4
+  /// - Then +1 at levels 9, 13, 21 and 34, ending at 8x8.
+  /// - Never larger than 10x10.
   int getGridSize(int level) {
     if (level <= 3) return 2;
-    if (level == 4) return 3;
-    if (level == 5) return 4;
-    if (level == 6) return 5;
-    if (level == 7) return 6;
+    if (level <= 6) return 3;
+    if (level <= 8) return 4;
 
-    final fibs = [8, 13, 21, 34];
-    int size = 6;
+    final fibs = [9, 13, 21, 34];
+    int size = 4;
     for (final fib in fibs) {
       if (level >= fib) {
         size += 1;
