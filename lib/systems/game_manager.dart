@@ -53,7 +53,18 @@ class GameManager extends ChangeNotifier {
   // Track coordinates of tiles currently flashing red/shaking due to errors
   final Set<TileModel> _errorTiles = {};
 
+  bool _isShowingAnswer = false;
+  TileModel? _fatalTile;
+
   GamePhase get phase => _phase;
+
+  /// Whether the lost level's correct pattern is on screen. The game is already
+  /// over and recorded; [closeAnswer] moves on to the summary.
+  bool get isShowingAnswer => _isShowingAnswer;
+
+  /// The tile that cost the last life, while the answer is shown.
+  TileModel? get fatalTile => _fatalTile;
+
   int get level => _level;
   int get lives => _lives;
   double get previewProgress => _previewProgress;
@@ -87,6 +98,7 @@ class GameManager extends ChangeNotifier {
     _phase = GamePhase.memorize;
     _previewProgress = 1.0;
     _errorTiles.clear();
+    _clearAnswer();
     queueSystem.clear();
     inventorySystem.clear();
 
@@ -247,10 +259,25 @@ class GameManager extends ChangeNotifier {
       if (_lives <= 0) {
         _phase = GamePhase.gameOver;
         recorder.finish(GameEndReason.died);
+        _fatalTile = tile;
+        _isShowingAnswer = true;
+        gridSystem.revealPattern();
       }
     }
 
     notifyListeners();
+  }
+
+  /// Leave the answer and show the game over summary
+  void closeAnswer() {
+    if (!_isShowingAnswer) return;
+    _clearAnswer();
+    notifyListeners();
+  }
+
+  void _clearAnswer() {
+    _isShowingAnswer = false;
+    _fatalTile = null;
   }
 
   /// Cancel every delayed action so none fires after leaving the level
@@ -267,6 +294,7 @@ class GameManager extends ChangeNotifier {
   void exitToMainMenu() {
     _cancelPendingTimers();
     _errorTiles.clear();
+    _clearAnswer();
     _phase = GamePhase.mainMenu;
     recorder.finish(GameEndReason.quit);
     SecuritySystem.setSecure(false);
