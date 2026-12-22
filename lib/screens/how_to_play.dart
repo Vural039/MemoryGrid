@@ -128,6 +128,13 @@ class HowToPlayScreen extends StatelessWidget {
                               'Envanterde desende bulunmayan aldatıcı sahte renkler belirecektir.',
                               Icons.warning_amber_rounded,
                             ),
+                            _buildRuleStep(
+                              context,
+                              '6',
+                              'Takılırsan İpucu Kullan',
+                              'Sağ üstteki ampul, sıradaki ilk bloğun yerini kısa süre gösterir. Her oyunda 2 hakkın var. İpucuyla bulunan yer puan ve kombo kazandırmaz.',
+                              Icons.lightbulb_rounded,
+                            ),
                           ],
                         ),
                       ),

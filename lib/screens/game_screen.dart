@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../systems/game_manager.dart';
 import '../widgets/status_header.dart';
 import '../widgets/hearts_indicator.dart';
+import '../widgets/hint_button.dart';
 import '../widgets/queue_panel.dart';
 import '../widgets/game_grid.dart';
 import '../widgets/inventory_panel.dart';
@@ -21,6 +22,7 @@ class GameScreen extends StatelessWidget {
     final isMemorizing = phase == GamePhase.memorize;
     final isLevelComplete = phase == GamePhase.levelComplete;
     final isShowingAnswer = gameManager.isShowingAnswer;
+    final hintMessage = gameManager.hintMessage;
     final isGameOver = phase == GamePhase.gameOver && !isShowingAnswer;
 
     return Scaffold(
@@ -54,14 +56,21 @@ class GameScreen extends StatelessWidget {
               child: Column(
                 children: [
                   // Top navigation & actions bar
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Stack(
+                    alignment: Alignment.center,
                     children: [
-                      IconButton(
-                        onPressed: () => gameManager.exitToMainMenu(),
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70),
-                        tooltip: 'Ana Menüye Dön',
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                            onPressed: () => gameManager.exitToMainMenu(),
+                            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70),
+                            tooltip: 'Ana Menüye Dön',
+                          ),
+                          HintButton(gameManager: gameManager),
+                        ],
                       ),
+                      // Centered on the screen, whatever the buttons' sizes
                       HeartsIndicator(lives: gameManager.lives, maxLives: GameManager.maxLives),
                     ],
                   ),
@@ -76,13 +85,18 @@ class GameScreen extends StatelessWidget {
                     const SizedBox(height: 16) // Keep vertical spacing but hide text
                   else
                     Text(
-                      isShowingAnswer
+                      hintMessage ??
+                          (isShowingAnswer
                           ? 'Doğrusu böyleydi!'
                           : isMemorizing
                               ? 'Desenleri aklında tut!'
-                              : 'Blokları seç ve hücrelere yerleştir!',
+                              : 'Blokları seç ve hücrelere yerleştir!'),
                       style: TextStyle(
-                        color: isMemorizing ? const Color(0xFFFFDAC1) : Colors.white70,
+                        color: hintMessage != null
+                            ? GameGrid.hintColor
+                            : isMemorizing
+                                ? const Color(0xFFFFDAC1)
+                                : Colors.white70,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,

@@ -8,6 +8,10 @@ class GameGrid extends StatelessWidget {
   /// of a mistake.
   static const Color missedColor = Color(0xFFE0707F);
 
+  /// Same color as the frame of the first block in the queue, because the hint
+  /// is about that block.
+  static const Color hintColor = Color(0xFFF59E0B);
+
   final GameManager gameManager;
 
   const GameGrid({
@@ -44,6 +48,7 @@ class GameGrid extends StatelessWidget {
                 final tile = tiles[index];
                 final isShaking = gameManager.errorTiles.contains(tile);
                 final isError = isShaking || tile == gameManager.fatalTile;
+                final isHint = !isError && tile == gameManager.hintTile;
                 final showContent = tile.isRevealed;
                 // Part of the answer that the player did not find
                 final isMissed = gameManager.isShowingAnswer &&
@@ -71,12 +76,16 @@ class GameGrid extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: isError
                                 ? const Color(0xFFEF4444).withValues(alpha: 0.2)
+                                : isHint
+                                ? hintColor.withValues(alpha: 0.25)
                                 : (showContent && tile.isCorrect
                                     ? tile.priorElement!.color.withValues(alpha: 0.08)
                                     : Colors.white.withValues(alpha: 0.03)),
                             border: Border.all(
                               color: isError
                                   ? const Color(0xFFEF4444)
+                                  : isHint
+                                  ? hintColor
                                   : (showContent && tile.isCorrect
                                       ? tile.priorElement!.color.withValues(alpha: 0.6)
                                       : isMissed
@@ -84,7 +93,7 @@ class GameGrid extends StatelessWidget {
                                           : (isRecall && hasQueueItems
                                               ? Colors.white24 // Cue player that grid is active
                                               : Colors.white.withValues(alpha: 0.08))),
-                              width: isError || isMissed || (showContent && tile.isCorrect)
+                              width: isError || isHint || isMissed || (showContent && tile.isCorrect)
                                   ? 2.0
                                   : 1.0,
                             ),
@@ -97,7 +106,15 @@ class GameGrid extends StatelessWidget {
                                       spreadRadius: 1,
                                     ),
                                   ]
-                                : null,
+                                : isHint
+                                    ? [
+                                        BoxShadow(
+                                          color: hintColor.withValues(alpha: 0.5),
+                                          blurRadius: 12,
+                                          spreadRadius: 1,
+                                        ),
+                                      ]
+                                    : null,
                           ),
                           padding: EdgeInsets.all(cellSize * 0.15),
                           child: Center(
